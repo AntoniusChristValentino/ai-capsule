@@ -8,12 +8,13 @@ A private prompt library. Sign in with GitHub, then create, read, update and del
 
 | Item | Value |
 | --- | --- |
-| Public URL | **TODO: https://YOUR-APP.onrender.com** |
-| Cloud platform | Render (free web service) |
-| Build command | `npm install && npm run build` |
+| Public URL | **TODO: https://YOUR-DEFAULT-DOMAIN** |
+| Cloud platform | Microsoft Azure App Service (Linux, Free F1 plan) |
+| Deployment | GitHub Actions, set up through Azure Deployment Center (workflow in `.github/workflows/`) |
+| Build commands | `npm install`, `npm run build` |
 | Start command | `npm start` |
-| Health check path | `/api/health` |
-| Node version | 22 (`NODE_VERSION=22`) |
+| Health check URL | `/api/health` |
+| Node version | 22 LTS |
 
 React and the API are served by one Express application on one URL, so no CORS or cross-origin cookie configuration is needed.
 
@@ -84,12 +85,11 @@ Provider: **GitHub OAuth** (web application flow).
 | `GITHUB_CLIENT_ID` | OAuth app client ID |
 | `GITHUB_CLIENT_SECRET` | OAuth app client secret |
 | `JWT_SECRET` | Signs the application JWT (at least 32 characters) |
-| `APP_URL` | Public base URL, used for the OAuth callback. Falls back to Render's `RENDER_EXTERNAL_URL` |
+| `APP_URL` | Public base URL, used for the OAuth callback |
 | `DATABASE_PATH` | SQLite file location (default `./data/capsules.db`) |
 | `PORT` | Server port (set by the host; default 3000) |
-| `NODE_VERSION` | Used by Render to select Node |
 
-Real values are kept in `.env` (git-ignored) or the Render dashboard, never in the repository.
+Real values are kept in `.env` (git-ignored) locally and in Azure App Service environment variables when deployed, never in the repository.
 
 ## Database, ownership and persistence
 
@@ -97,16 +97,16 @@ Real values are kept in `.env` (git-ignored) or the Render dashboard, never in t
 - Each row has a `user_id` containing the GitHub user ID **from the verified JWT**. A `user_id` sent by the browser is ignored.
 - Every read, update and delete query includes `user_id = ?`. Acting on another user's record returns `404`.
 - All queries are parameterised.
-- **Storage is ephemeral on Render's free tier.** The SQLite file is lost when the service restarts, redeploys or spins down after being idle (about 15 minutes without traffic).
+- **Deployed storage is ephemeral.** On Azure, `DATABASE_PATH` is `/tmp/ai-capsule/capsules.db`. Records may be lost when the app restarts or is redeployed. `/tmp` was chosen because SQLite can have file-locking problems on App Service's shared `/home` storage.
 
 ## cURL checks against the deployed app
 
 ```bash
 # Test 1 - no authentication
-curl -i https://YOUR-APP.onrender.com/api/capsules
+curl -i https://YOUR-DEFAULT-DOMAIN/api/capsules
 
 # Test 2 - fake / invalid JWT
-curl -i -H "Cookie: token=fake-token-123" https://YOUR-APP.onrender.com/api/capsules
+curl -i -H "Cookie: token=fake-token-123" https://YOUR-DEFAULT-DOMAIN/api/capsules
 ```
 
 Results obtained:
@@ -118,7 +118,7 @@ Results obtained:
 
 ## Limitation
 
-Data is not persistent on the free hosting tier: saved capsules disappear after a restart, redeploy or idle spin-down. A managed database such as PostgreSQL would fix this.
+Deployed data is not persistent: saved capsules may disappear after a restart or redeployment, and the Free F1 plan has daily usage limits. A managed database such as PostgreSQL would provide persistent storage.
 
 ## AI-assisted development
 
