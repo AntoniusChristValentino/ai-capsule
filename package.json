@@ -1,0 +1,23 @@
+{
+  "name": "ai-capsule",
+  "version": "1.0.0",
+  "description": "Cloud-deployed AI prompt manager (React + Express + SQLite + GitHub OAuth + JWT)",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "build": "node build.js",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "npm run build && npm start",
+    "db:init": "node --env-file-if-exists=.env server/init-db.js",
+    "test": "node --test test/api.test.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "esbuild": "^0.28.0",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  }
+}
