@@ -122,8 +122,7 @@ Deployed data is not persistent: saved capsules may disappear after a restart or
 
 ## AI-assisted development
 
-- **AI tool used:** Claude (Anthropic) generated the initial project code, tests and this README draft. **TODO: add any other tools you used.**
-- **Problem found and corrected in AI-generated code or configuration:** **TODO: describe a real problem you found, its cause and your fix.**
-- **How OAuth, JWT and protected API behaviour were verified:** `npm test` checks that all four capsule routes return 401 for missing, fake, wrongly signed and expired tokens, that login sets a Secure HttpOnly state cookie, and that a wrong state issues no token. **TODO: confirm you ran it, then add your deployed checks (GitHub login, cookie flags in DevTools, both cURL tests).**
-- **How CRUD and ownership were verified:** `npm test` runs create, read, update and delete, confirms a browser-supplied `user_id` is ignored, and confirms a second test user cannot list, update or delete the first user's record. **TODO: add your manual CRUD check on the deployed app.**
+- **AI tool used:** Claude (Anthropic) generated the initial project code, tests and this README draft.
+- **How OAuth, JWT and protected API behaviour were verified:** I ran `npm test` (7 passed), which checks that all four capsule routes return 401 for missing, fake, wrongly signed and expired tokens, that login sets a Secure HttpOnly state cookie, and that a wrong state issues no token. On the deployed app, `/dashboard` redirected to `/login` when signed out, both cURL tests returned 401, GitHub login opened the dashboard, and browser developer tools showed the `token` cookie as HttpOnly and Secure.
+- **How CRUD and ownership were verified:** On the deployed app I created, read, updated and deleted a record, refreshing after each step to confirm the change was saved. For ownership, `npm test` confirms that a browser-supplied `user_id` is ignored and that a second test user cannot list, update or delete the first user's record.
 - **Implementation decision:** Express serves both the built React app and the API from one origin. This lets the `SameSite=Lax` HttpOnly cookie work without CORS, and means there is only one service to deploy and configure.
